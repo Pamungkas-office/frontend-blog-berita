@@ -3,7 +3,7 @@ export interface User {
   name: string
   email: string
   role: 'super_admin' | 'admin' | 'user'
-  avatar?: string
+  profile_image_url?: string | null
   createdAt?: string
   updatedAt?: string
   is_approver?: boolean

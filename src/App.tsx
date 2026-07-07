@@ -37,11 +37,15 @@ import { ApprovalBlogEdit as AdminApprovalBlogEdit } from "./pages/admin/approva
 
 // Super admin pages (oversight)
 import { DashboardPage as SuperDashboard } from "./pages/super_admin/dashboard/DashboardPage";
-import { UserManagementPage } from "./pages/super_admin/users/UserManagementPage";
+import { UserManagementPage } from "./pages/super_admin/admins/UserManagementPage";
 import { ApprovalQueuePage } from "./pages/super_admin/approval/ApprovalQueuePage";
 import { ApprovalHistoryPage } from "./pages/super_admin/approval/ApprovalHistoryPage";
 import { ApprovalConfigPage } from "./pages/super_admin/approval/ApprovalConfigPage";
 import { ApprovalBlogEdit as SuperAdminApprovalBlogEdit } from "./pages/super_admin/approval/ApprovalBlogEdit";
+
+// Profile pages
+import { AdminProfilePage } from "./pages/admin/profile/ProfilePage";
+import { SuperAdminProfilePage } from "./pages/super_admin/profile/ProfilePage";
 
 function App() {
   return (
@@ -87,6 +91,7 @@ function App() {
                 <Route path="approval-queue" element={<AdminApprovalQueue />} />
                 <Route path="approval-queue/:id/edit" element={<AdminApprovalBlogEdit />} />
                 <Route path="approval-history" element={<AdminApprovalHistory />} />
+                <Route path="profile" element={<AdminProfilePage />} />
               </Route>
             </Route>
 
@@ -94,11 +99,12 @@ function App() {
             <Route element={<ProtectedRoute requireSuperAdmin />}>
               <Route path="/super-admin" element={<AdminLayout />}>
                 <Route path="dashboard" element={<SuperDashboard />} />
-                <Route path="users" element={<UserManagementPage />} />
+                <Route path="admins" element={<UserManagementPage />} />
                 <Route path="approval-queue" element={<ApprovalQueuePage />} />
                 <Route path="approval-queue/:id/edit" element={<SuperAdminApprovalBlogEdit />} />
                 <Route path="approval-history" element={<ApprovalHistoryPage />} />
                 <Route path="approval-config" element={<ApprovalConfigPage />} />
+                <Route path="profile" element={<SuperAdminProfilePage />} />
               </Route>
             </Route>
           </Routes>

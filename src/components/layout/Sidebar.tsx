@@ -1,7 +1,18 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, FileText, FolderTree, Tags, MessageSquare,
-  DollarSign, Sparkles, X, LogOut, CheckCircle, Users, Settings,
+  LayoutDashboard,
+  FileText,
+  FolderTree,
+  Tags,
+  MessageSquare,
+  DollarSign,
+  Sparkles,
+  X,
+  LogOut,
+  CheckCircle,
+  Users,
+  Settings,
+  UserCircle,
 } from "lucide-react";
 import { authService } from "../../services/auth";
 import { useAuth } from "../../context/AuthContext";
@@ -20,21 +31,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [queueCount, setQueueCount] = useState(0);
 
   useEffect(() => {
-    if (user?.role === 'super_admin' || user?.is_approver) {
-      adminApprovalService.getQueue()
+    if (user?.role === "super_admin" || user?.is_approver) {
+      adminApprovalService
+        .getQueue()
         .then((q) => setQueueCount(q.pagination?.total ?? q.data.length ?? 0))
         .catch(() => {});
     }
   }, [user]);
 
-  const isSuperAdmin = user?.role === 'super_admin';
+  const isSuperAdmin = user?.role === "super_admin";
   const isApprover = user?.is_approver == true;
 
   const handlerLogout = async () => {
     try {
       await authService.logout();
-    } catch (error: any) {
-      console.log(error.message);
+    } catch (error: unknown) {
+      console.log(error instanceof Error ? error.message : error);
     } finally {
       logout();
       navigate("/");
@@ -45,7 +57,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     <nav className="flex flex-col h-full">
       <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
         <span className="text-lg font-bold text-navy-700">
-          {isSuperAdmin ? 'Super Admin Panel' : 'Admin Panel'}
+          {isSuperAdmin ? "Super Admin Panel" : "Admin Panel"}
         </span>
         <button
           onClick={onClose}
@@ -69,7 +81,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -78,11 +92,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             </NavLink>
 
             <NavLink
-              to="/super-admin/users"
+              to="/super-admin/admins"
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -95,7 +111,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -108,7 +126,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -116,7 +136,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <span className="flex-1">Approval Queue</span>
               {queueCount > 0 && (
                 <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-5 text-center">
-                  {queueCount > 99 ? '99+' : queueCount}
+                  {queueCount > 99 ? "99+" : queueCount}
                 </span>
               )}
             </NavLink>
@@ -126,12 +146,33 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
               <MessageSquare className="w-5 h-5" />
               History
+            </NavLink>
+
+            <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-6 mb-2">
+              Profile
+            </p>
+
+            <NavLink
+              to="/super-admin/profile"
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                }`
+              }
+            >
+              <UserCircle className="w-5 h-5" />
+              Profil Saya
             </NavLink>
           </>
         ) : (
@@ -147,7 +188,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -160,7 +203,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive && !location.pathname.startsWith('/admin/blog/generate')
+                  isActive &&
+                  !location.pathname.startsWith("/admin/blog/generate")
                     ? "bg-navy-700 text-white"
                     : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
@@ -175,7 +219,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -188,7 +234,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -201,7 +249,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -214,7 +264,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -227,7 +279,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                 }`
               }
             >
@@ -247,7 +301,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                      isActive
+                        ? "bg-navy-700 text-white"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                     }`
                   }
                 >
@@ -255,7 +311,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   <span className="flex-1">Approval Queue</span>
                   {queueCount > 0 && (
                     <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-5 text-center">
-                      {queueCount > 99 ? '99+' : queueCount}
+                      {queueCount > 99 ? "99+" : queueCount}
                     </span>
                   )}
                 </NavLink>
@@ -265,7 +321,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   onClick={onClose}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      isActive ? "bg-navy-700 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                      isActive
+                        ? "bg-navy-700 text-white"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
                     }`
                   }
                 >
@@ -274,6 +332,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </NavLink>
               </>
             )}
+
+            {/* ── Profile ── */}
+            <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-6 mb-2">
+              Profil
+            </p>
+
+            <NavLink
+              to="/admin/profile"
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-navy-700 text-white"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-navy-700"
+                }`
+              }
+            >
+              <UserCircle className="w-5 h-5" />
+              Profil Saya
+            </NavLink>
           </>
         )}
       </div>
@@ -293,11 +371,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={onClose}
+        />
       )}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none lg:z-auto ${
-        isOpen ? "translate-x-0" : "-translate-x-full"
-      }`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none lg:z-auto ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         {sidebarContent}
       </aside>
     </>

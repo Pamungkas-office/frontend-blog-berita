@@ -16,22 +16,22 @@ interface PaginatedData<T> {
 export const superAdminUserService = {
   async getUsers(page?: number, limit?: number) {
     const params = page && limit ? { page, limit } : undefined
-    const { data } = await api.get<ApiResponse<PaginatedData<unknown>>>('/admin/super-admin/users', { params })
+    const { data } = await api.get<ApiResponse<PaginatedData<unknown>>>('/admin/super-admin/admins', { params })
     return data
   },
 
   async createAdmin(payload: { name: string; email: string; password: string; is_approver: boolean }) {
-    const { data } = await api.post<ApiResponse<unknown>>('/admin/super-admin/users', payload)
+    const { data } = await api.post<ApiResponse<unknown>>('/admin/super-admin/admins', payload)
     return data
   },
 
   async updateAdmin(userId: string, payload: { name?: string; email?: string; password?: string; is_approver?: boolean }) {
-    const { data } = await api.put<ApiResponse<unknown>>(`/admin/super-admin/users/${userId}`, payload)
+    const { data } = await api.put<ApiResponse<unknown>>(`/admin/super-admin/admins/${userId}`, payload)
     return data.data
   },
 
   async deleteUser(userId: string) {
-    const { data } = await api.delete<ApiResponse<unknown>>(`/admin/super-admin/users/${userId}`)
+    const { data } = await api.delete<ApiResponse<unknown>>(`/admin/super-admin/admins/${userId}`)
     return data.data
   },
 

@@ -49,6 +49,7 @@ export interface MasterAdminEntry {
   id: string
   name: string
   email: string
+  profile_image_url?: string | null
   master_admin_id: string | null
   is_approver: boolean
 }
@@ -71,7 +72,7 @@ export interface Author {
   id: string
   name: string
   email?: string
-  avatar?: string
+  profile_image_url?: string | null
 }
 
 export interface GenerateResult {

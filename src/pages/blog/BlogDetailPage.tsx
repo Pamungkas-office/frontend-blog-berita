@@ -180,7 +180,15 @@ export function BlogDetailPage() {
               </span>
               {post.author && (
                 <span className="flex items-center gap-1.5 text-sm text-gray-400">
-                  <User className="w-4 h-4" />
+                  {post.author.profile_image_url ? (
+                    <img
+                      src={post.author.profile_image_url}
+                      alt={post.author.name}
+                      className="w-5 h-5 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4" />
+                  )}
                   {post.author.name}
                 </span>
               )}

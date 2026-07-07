@@ -19,7 +19,7 @@ export const authService = {
     return data.data
   },
 
-  async updateProfile(payload: { name?: string; email?: string }) {
+  async updateProfile(payload: FormData) {
     const { data } = await api.put<ApiResponse<User>>('/auth/profile', payload)
     return data.data
   },

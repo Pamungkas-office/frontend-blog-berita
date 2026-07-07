@@ -13,8 +13,8 @@ export function Header() {
   const handlerLogout = async () => {
     try {
       await authService.logout();
-    } catch (error: any) {
-      console.log(error.message);
+    } catch (error: unknown) {
+      console.log(error instanceof Error ? error.message : error);
     } finally {
       logout();
       navigate("/blog");
