@@ -8,24 +8,44 @@ import { AdBanner } from "../common/AdBanner";
 import { formatDate } from "../../utils/formatDate";
 import type { Post, Category, Tag } from "../../types";
 
+const DESKTOP_MEDIA_QUERY = "(min-width: 1024px)";
+
 export function UserSidebar() {
   const [recentPosts, setRecentPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches
+      : true,
+  );
 
   useEffect(() => {
+    const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    // Skip API requests completely on mobile/tablet where sidebar is hidden (display: none)
+    if (!isDesktop) return;
+
     Promise.all([
-      blogService.getAllPublished({ limit: 5 }),
+      blogService.getRecentPublished(5),
       categoryService.getAll(),
       tagService.getAll(),
     ])
-      .then(([postsRes, cats, tgs]) => {
-        setRecentPosts(postsRes.data ?? []);
+      .then(([posts, cats, tgs]) => {
+        setRecentPosts(posts ?? []);
         setCategories(cats ?? []);
         setTags(tgs ?? []);
       })
       .catch(() => {});
-  }, []);
+  }, [isDesktop]);
+
+  if (!isDesktop) return null;
 
   return (
     <aside className="space-y-6">

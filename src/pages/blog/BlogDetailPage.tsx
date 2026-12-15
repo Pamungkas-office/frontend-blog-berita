@@ -19,6 +19,7 @@ import { Button } from "../../components/ui/Button";
 import { AdBanner } from "../../components/common/AdBanner";
 import { UserSidebar } from "../../components/layout/UserSidebar";
 import { formatDate, formatRelativeDate, truncateText } from "../../utils";
+import { getOptimizedImageUrl } from "../../utils/image";
 import { useAuth } from "../../context/AuthContext";
 import type { Post, Comment } from "../../types";
 
@@ -42,7 +43,7 @@ export function BlogDetailPage() {
       .getBySlug(slug)
       .then((p) => {
         setPost(p);
-        blogService.recordView(slug).catch(() => {});
+        blogService.recordView(slug, Number(p.id) || undefined).catch(() => {});
         if (p.category_id) {
           blogService
             .getAllPublished({ category: String(p.category_id), limit: 4 })
@@ -121,9 +122,10 @@ export function BlogDetailPage() {
   }
 
   const tags = post.post_tags?.map((pt: any) => pt.tag).filter(Boolean) ?? [];
+  const htmlBody = post.content ?? "";
   const readingTime = Math.max(
     1,
-    Math.ceil(post.content.replace(/<[^>]*>/g, "").split(/\s+/).length / 200),
+    Math.ceil(htmlBody.replace(/<[^>]*>/g, "").split(/\s+/).length / 200),
   );
 
   return (
@@ -134,7 +136,7 @@ export function BlogDetailPage() {
           name="description"
           content={
             post.meta_description ||
-            truncateText(post.content.replace(/<[^>]*>/g, ""), 160)
+            truncateText(htmlBody.replace(/<[^>]*>/g, ""), 160)
           }
         />
       </Helmet>
@@ -156,12 +158,16 @@ export function BlogDetailPage() {
               {post.title}
             </h1>
 
-            {/* Thumbnail */}
+            {/* Thumbnail (LCP Element — prioritized eager decode, responsive 1200w AVIF/WebP) */}
             {post.thumbnail && (
-              <div className="aspect-[21/9] rounded-xl overflow-hidden mb-8">
+              <div className="aspect-[21/9] rounded-xl overflow-hidden mb-8 bg-bg-light">
                 <img
-                  src={post.thumbnail}
+                  src={getOptimizedImageUrl(post.thumbnail, 1200)}
                   alt={post.title}
+                  width={1200}
+                  height={514}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -182,8 +188,12 @@ export function BlogDetailPage() {
                 <span className="flex items-center gap-1.5 text-sm text-gray-400">
                   {post.author.profile_image_url ? (
                     <img
-                      src={post.author.profile_image_url}
+                      src={getOptimizedImageUrl(post.author.profile_image_url, 80)}
                       alt={post.author.name}
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover"
                     />
                   ) : (
@@ -201,7 +211,7 @@ export function BlogDetailPage() {
             {/* Content (HTML from Tiptap) */}
             <div
               className="prose prose-lg max-w-none prose-headings:text-navy-700 prose-a:text-brand-red-700 mt-8"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              dangerouslySetInnerHTML={{ __html: htmlBody }}
             />
 
             {/* In-article ad */}

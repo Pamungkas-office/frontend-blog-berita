@@ -13,18 +13,21 @@ const statIcons = { FileText, FolderTree, Tags, Eye }
 
 export function DashboardPage() {
   const [posts, setPosts] = useState<Post[]>([])
+  const [totalPosts, setTotalPosts] = useState(0)
   const [categories, setCategories] = useState<Category[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([
-      adminBlogService.getAll({ limit: 5 }),
+      adminBlogService.getAll({ page: 1, limit: 5 }),
       adminCategoryService.getAll(),
       adminTagService.getAll(),
     ])
       .then(([postsRes, cats, tgs]) => {
-        setPosts(postsRes.data.data ?? [])
+        const recent = postsRes.data.data ?? []
+        setPosts(recent)
+        setTotalPosts(postsRes.data.pagination?.total ?? recent.length)
         setCategories(cats ?? [])
         setTags(tgs ?? [])
       })
@@ -35,7 +38,7 @@ export function DashboardPage() {
   if (loading) return <Loading />
 
   const stats = [
-    { label: 'Total Berita', value: posts.length, icon: 'FileText' as const, color: 'from-navy-700 to-navy-600' },
+    { label: 'Total Berita', value: totalPosts, icon: 'FileText' as const, color: 'from-navy-700 to-navy-600' },
     { label: 'Total Kategori', value: categories.length, icon: 'FolderTree' as const, color: 'from-brand-red-700 to-brand-red-600' },
     { label: 'Total Tag', value: tags.length, icon: 'Tags' as const, color: 'from-navy-700 to-navy-600' },
     // { label: 'Total Pengunjung', value: totalViews.toLocaleString(), icon: 'Eye' as const, color: 'from-brand-red-700 to-brand-red-600' },

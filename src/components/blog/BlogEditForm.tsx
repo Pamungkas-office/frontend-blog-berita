@@ -92,7 +92,7 @@ export function BlogEditForm({ approvalService, redirectPath, contextLabel = 'Ed
           meta_title: post.meta_title ?? '',
           meta_description: post.meta_description ?? '',
         })
-        setContent(post.content)
+        setContent(post.content ?? '')
         setExistingThumbnail(post.thumbnail ?? null)
         setCategories(cats ?? [])
         setTags(tgs ?? [])

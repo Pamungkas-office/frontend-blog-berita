@@ -16,17 +16,23 @@ const heightClasses: Record<string, string> = {
 
 export function AdBanner({ position, className = '' }: AdBannerProps) {
   const [ad, setAd] = useState<AdPosition | null>(null)
-  const [loaded, setLoaded] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle')
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !loaded) {
-          setLoaded(true)
-          adService.getActive(position).then((data) => {
-            setAd(data ?? null)
-          }).catch(() => {})
+        if (entry?.isIntersecting && status === 'idle') {
+          setStatus('loading')
+          adService
+            .getActive(position)
+            .then((data) => {
+              setAd(data ?? null)
+            })
+            .catch(() => {})
+            .finally(() => {
+              setStatus('done')
+            })
           observer.disconnect()
         }
       },
@@ -38,21 +44,25 @@ export function AdBanner({ position, className = '' }: AdBannerProps) {
     }
 
     return () => observer.disconnect()
-  }, [position, loaded])
+  }, [position, status])
+
+  // Once checked, if there is no active ad configured for this slot, collapse cleanly
+  if (status === 'done' && !ad) {
+    return null
+  }
 
   if (!ad) {
     return (
       <div
         ref={ref}
+        aria-hidden="true"
         className={`w-full ${heightClasses[position] ?? 'min-h-[90px]'} ${className}`}
       />
     )
   }
 
   return (
-    <div
-      className={`w-full flex justify-center overflow-hidden ${className}`}
-    >
+    <div className={`w-full flex justify-center overflow-hidden ${className}`}>
       <div
         className="max-w-full"
         dangerouslySetInnerHTML={{ __html: ad.ad_code }}

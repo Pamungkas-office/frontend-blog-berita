@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Calendar } from 'lucide-react'
 import { formatDate } from '../../utils/formatDate'
+import { getOptimizedImageUrl } from '../../utils/image'
 import { truncateText } from '../../utils/truncate'
 import type { Post } from '../../types'
 
@@ -15,8 +16,12 @@ export function PostCard({ post }: PostCardProps) {
         <div className="aspect-16/10 bg-bg-light overflow-hidden">
           {post.thumbnail ? (
             <img
-              src={post.thumbnail}
+              src={getOptimizedImageUrl(post.thumbnail, 640)}
               alt={post.title}
+              width={640}
+              height={400}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
@@ -35,7 +40,10 @@ export function PostCard({ post }: PostCardProps) {
             {post.title}
           </h2>
           <p className="mt-2 text-sm text-gray-500 line-clamp-3 leading-relaxed">
-            {truncateText(post.content.replace(/<[^>]*>/g, ''), 150)}
+            {truncateText(
+              post.excerpt ?? (post.content ?? '').replace(/<[^>]*>/g, ''),
+              150,
+            )}
           </p>
           <div className="mt-4 flex items-center gap-4 text-xs text-gray-400">
             <span className="flex items-center gap-1">

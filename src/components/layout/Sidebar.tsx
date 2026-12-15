@@ -33,7 +33,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   useEffect(() => {
     if (user?.role === "super_admin" || user?.is_approver) {
       adminApprovalService
-        .getQueue()
+        .getQueue(1, 1)
         .then((q) => setQueueCount(q.pagination?.total ?? q.data.length ?? 0))
         .catch(() => {});
     }

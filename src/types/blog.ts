@@ -2,7 +2,8 @@ export interface Post {
   id: string
   title: string
   slug: string
-  content: string
+  content?: string
+  excerpt?: string
   thumbnail?: string | null
   status: 'draft' | 'waiting_approval' | 'approved' | 'revision' | 'published'
   categoryId?: string

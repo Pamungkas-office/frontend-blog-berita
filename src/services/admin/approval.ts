@@ -1,4 +1,5 @@
 import api from '../../lib/axios'
+import { invalidateCacheByPrefix } from '../../lib/queryCache'
 import type { ApiResponse, Post, LogApproval, ApprovalConfig, MasterAdminEntry } from '../../types'
 
 interface PaginatedHistory {
@@ -58,6 +59,7 @@ export const adminApprovalService = {
 
   async publish(postId: string) {
     const { data } = await api.post<ApiResponse<unknown>>(`/admin/approval/${postId}/publish`)
+    invalidateCacheByPrefix('posts:')
     return data.data
   },
 
